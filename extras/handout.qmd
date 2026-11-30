@@ -1,0 +1,74 @@
+---
+kicker: "Quantitative Thinking in Sociology · Meeting 7"
+title: "Chance makes patterns"
+subtitle: "Why the best and the worst are so often the smallest"
+author: Jan Kowalski
+date: today
+footer: "Center for Electoral Studies · Faculty of Sociology, University of Warsaw · ces.uw.edu.pl"
+format: ces-handout-pdf
+---
+
+```{r}
+#| include: false
+source("../_extensions/ces/theme_ces.R")     # chart style: colours, font, layout
+ces_defaults()
+```
+
+# In one sentence
+
+::: {.key}
+Small units produce extreme results, so many striking patterns in rankings are chance, not quality.
+:::
+
+# The puzzle
+
+Around 2000, small schools were over-represented among the best performers in the US, and large sums went into splitting big schools. Wainer (2007) asked the missing question: were small schools also over-represented among the **worst**? They were. Size, not quality, explained both ends.
+
+# The tool
+
+::: {.key}
+The average of a small sample jumps around more than the average of a large one.
+:::
+
+$$\sigma_{\bar x} = \frac{\sigma}{\sqrt{n}}$$
+
+- $\sigma$: how much individuals differ; $n$: how many you average.
+- To halve the noise, you need **four times** the data.
+- A poll of 1,000 has a margin of about $\pm 3$ points; a subgroup of 100 in it, about $\pm 10$.
+
+# The picture
+
+```{r}
+#| fig-height: 1.6
+set.seed(7)
+schools <- data.frame(size = sample(8:400, 1500, replace = TRUE))
+schools$score <- 60 + rnorm(1500, 0, 15) / sqrt(schools$size)
+ggplot(schools, aes(size, score)) +
+  geom_point(size = 0.6, alpha = 0.5) +
+  labs(x = "Pupils taking the exam", y = "School average",
+       caption = "Note: Simulated schools with identical true quality; only size differs.")
+```
+
+# Where it shows up
+
+| Ranking | What to check first |
+|:--------|:--------------------|
+| Best and worst schools | Number of pupils behind each average |
+| Crime rates of towns | Population of the smallest towns |
+| Hospital death rates | Number of operations per hospital |
+
+# Try it
+
+::: {.checklist}
+- Find a Polish league table (schools, municipalities, hospitals).
+- Note the size of the top 10 and the bottom 10 units.
+- Plot each unit's score against its size: does a funnel appear?
+:::
+
+# Read
+
+Wainer, H. (2007). The most dangerous equation. *American Scientist*, 95(3), 249–256.
+
+::: {.aside}
+Further: Kahneman (2011), *Thinking, Fast and Slow*, ch. 10, on small counties with the highest and lowest cancer rates.
+:::

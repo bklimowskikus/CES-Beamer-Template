@@ -1,0 +1,278 @@
+---
+title: "Presentation title"
+subtitle: "Subtitle: the argument in one line"
+author:
+  - name: Jan Kowalski                    # the first author's email is shown
+    email: jan.kowalski@uw.edu.pl
+    affiliations:
+      - Center for Electoral Studies, University of Warsaw
+      - Faculty of Sociology, University of Warsaw
+  - name: Anna Nowak
+    affiliations:
+      - Faculty of Sociology, University of Warsaw
+event: "Annual Conference of the Polish Sociological Association, Kraków"
+date: today
+logo: logo.png
+funding: "This research was funded by the National Science Centre, Poland (grant no. 2024/00/X/HS6/00000)."
+
+closing:                                  # last slide; delete any line you don't need
+  takeaway: "Size does not cure bias: who answers matters more than how many."
+  message: "Thank you!"
+  website: ces.uw.edu.pl
+  orcid: 0000-0000-0000-0000
+  paper: https://doi.org/10.0000/example
+  slides: https://example.org/slides.pdf
+
+speaker-notes: false                      # true: show notes on a second screen
+format: ces-beamer
+---
+
+```{r}
+#| include: false
+source("_extensions/ces/theme_ces.R")     # chart style: colours, font, layout
+ces_defaults()
+source("example-data.R")                  # example data; delete when you use your own
+```
+
+# Basics
+
+## A normal slide
+
+Write slides as ordinary Markdown. `#` starts a section, `##` a new slide.
+
+- **Bold**, *italic*, `code`, and [links](https://ces.uw.edu.pl)
+- Inline maths: $\bar x = \frac{1}{n}\sum_i x_i$
+- Nested lists:
+  - second level
+  - another item
+
+1. Numbered lists work too
+2. Like this
+
+::: notes
+Open with the point that slides are plain Markdown. Show the inline maths: it uses the same font as the text. Every slide in this template ends with a notes block like this one.
+:::
+
+## Two columns
+
+:::: {.columns}
+::: {.column width="50%"}
+**Left column**
+
+- Text, lists, images
+- Widths in percent
+:::
+::: {.column width="50%"}
+**Right column**
+
+![A caption under the picture](images/example.jpg){width=90%}
+:::
+::::
+
+::: notes
+Columns suit text next to a picture. Keep charts out of columns: a chart needs the whole slide to be readable.
+:::
+
+## Images
+
+![Put a file at `images/photo.jpg` and it replaces this grey box.](images/photo.jpg){width=60%}
+
+A missing image does not break the build: you get a placeholder showing the file name.
+
+::: notes
+The grey box is a placeholder, because images/photo.jpg does not exist yet. Use the caption for the photo credit.
+:::
+
+## Tables
+
+| Party | Vote share | Seats |
+|:------|-----------:|------:|
+| A     | 35.4%      | 194   |
+| B     | 30.7%      | 157   |
+| C     | 14.4%      | 65    |
+
+Use `:---`, `---:` and `:---:` in the second row to align columns.
+
+::: notes
+Read the table from the left: party first, then the numbers. Numbers are right-aligned so their digits line up.
+:::
+
+# Charts
+
+## Scatter plot
+
+```{r}
+ggplot(ex_survey, aes(income, trust, colour = party, shape = party)) +
+  geom_point() +
+  scale_shape_ces() +
+  labs(x = "Income (thousand PLN)", y = "Trust (0-10)",
+       caption = "Note: Simulated survey of 240 respondents; trust in institutions on a 0-10 scale.")
+```
+
+::: notes
+Start with the axes: income across, trust up. Then describe the pattern, then the exception. The note under the chart says where the data come from.
+:::
+
+## Bar chart
+
+```{r}
+ggplot(ex_votes, aes(age, share, fill = party)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  labs(x = "Age group", y = "Vote share (%)",
+       caption = "Note: Simulated vote shares within each age group; remaining parties not shown.")
+```
+
+::: notes
+Compare the parties within one age group first, then across groups. The shares do not add up to 100 because smaller parties are left out.
+:::
+
+## Lines over time
+
+```{r}
+ggplot(ex_turnout, aes(year, turnout, colour = place, linetype = place)) +
+  geom_line() +
+  geom_point(size = 1.2) +
+  scale_linetype_ces() +
+  labs(x = NULL, y = "Turnout (%)",
+       caption = "Note: Simulated turnout in parliamentary elections, 1991-2023, by place of residence.")
+```
+
+::: notes
+Go through the timeline from left to right. The line types repeat the colours, so the chart also works in black and white.
+:::
+
+## Small multiples
+
+```{r}
+ggplot(ex_regions, aes(score)) +
+  geom_histogram(binwidth = 0.5, colour = "white", linewidth = 0.2) +
+  facet_wrap(~ region, nrow = 1) +
+  scale_x_continuous(breaks = c(2, 5, 8)) +
+  labs(x = "Civic engagement index", y = "Respondents",
+       caption = "Note: Simulated index (0-10), 300 respondents per region.")
+```
+
+::: notes
+Every panel has the same axes, so the audience compares shapes, not scales. Ask which region stands out before you say it.
+:::
+
+# Highlighting
+
+## A key idea
+
+Use a key-idea box for the one sentence you want people to remember.
+
+::: {.key}
+Size does not cure bias.
+:::
+
+Everything inside the box is normal Markdown, so **bold** and *italic* work.
+
+::: notes
+Say the sentence in the box out loud, word for word. Then pause.
+:::
+
+## Blocks
+
+### Definition
+A `###` heading inside a slide makes a block.
+
+### Warning {.alert}
+Add `{.alert}` for a warning block.
+
+### Example {.example}
+Add `{.example}` for an example block.
+
+::: notes
+In a real talk, use at most one block per slide. Keep the alert block for the one thing people get wrong.
+:::
+
+## Activities
+
+::: {.activity minutes="15" title="Pair work"}
+1. Read the abstract.
+2. Find the main claim.
+3. Write down one result that would contradict it.
+:::
+
+Leave out `minutes` or `title` if you don't need them.
+
+::: notes
+Give the time limit before the task and write it on the board. Walk around after five minutes.
+:::
+
+## A big statement
+
+::: {.big}
+Every measure is a theoretical choice.
+:::
+
+::: {.small}
+A `.small` block is useful for references and footnote-like text. Also available: `.tiny`, `.footnotesize`, `.large`.
+:::
+
+::: notes
+Let the statement stand on its own for a few seconds before you explain it.
+:::
+
+# Maths and quotes
+
+## Display maths
+
+The standard error of a mean:
+
+$$
+\sigma_{\bar x} = \frac{\sigma}{\sqrt{n}}
+$$
+
+::: {.center}
+Centred text goes in a `.center` block.
+:::
+
+::: notes
+Read the formula in words: the noise of an average falls with the square root of the sample size.
+:::
+
+## Quotes
+
+> Every good scientific theory is a prohibition: it forbids certain things to happen.
+>
+> --- Karl Popper
+
+::: notes
+Name the source before you read the quote. Read it slowly.
+:::
+
+# Presenting
+
+## Step by step
+
+::: {.incremental}
+- This bullet appears first
+- then this one
+- then this one
+:::
+
+. . .
+
+Three dots on their own line insert a pause.
+
+::: notes
+Each click shows one more bullet. Wait for a reaction before the next one.
+:::
+
+## Speaker notes
+
+Notes are hidden on the slides.
+
+::: notes
+These are speaker notes. Set `speaker-notes: true` in the YAML header to show them on a second screen.
+:::
+
+## {.standout}
+
+Questions?
+
+::: notes
+Repeat each question before you answer it, so everyone hears it.
+:::

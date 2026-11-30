@@ -1,0 +1,26 @@
+title: CES Handout
+author: "[Lecturer name]"
+version: 1.0.0
+quarto-required: ">=1.4.0"
+contributes:
+  formats:
+    pdf:
+      documentclass: article
+      papersize: a4
+      fontsize: 10pt
+      pdf-engine: xelatex
+      number-sections: false
+      fig-align: left
+      fig-width: 4.9         # inches = width of the text column
+      fig-height: 1.7
+      fig-dpi: 300
+      fig-pos: "H"           # keep figures where they are written (one-pagers have no room to float)
+      echo: false
+      warning: false
+      message: false
+      knitr:
+        opts_chunk:
+          dev: ragg_png      # needed for the Inter font in charts
+      include-in-header: handout.tex
+      filters:
+        - handout.lua

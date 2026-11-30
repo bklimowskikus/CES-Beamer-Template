@@ -1,0 +1,165 @@
+% ---------------------------------------------------------------
+% CES Beamer: moloch (https://moloch.ink), Inter, palette built on #0F4277
+% You should not need to edit this file; write slides in Markdown.
+% ---------------------------------------------------------------
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
+\usepackage{fontawesome5}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage[most]{tcolorbox}
+\usepackage[document]{ragged2e}   % ragged-right text everywhere (no stretched word gaps)
+
+% ---- font: Inter (TeX Live package "inter"); fall back to Fira Sans ----
+% WordSpace: Inter's own word space looks tight at slide sizes.
+% Maths: symbols from Latin Modern Math, letters and digits from Inter so formulas match the text.
+\IfFontExistsTF{Inter-Regular.otf}
+  {\setsansfont{Inter}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-SemiBold, ItalicFont=*-Italic, BoldItalicFont=*-SemiBoldItalic, WordSpace=1.15]
+   \setmathfont{Latin Modern Math}
+   \setmathfont{Inter-Regular.otf}[range={up/{latin,Latin,num}}]
+   \setmathfont{Inter-Italic.otf}[range={it/{latin,Latin}}]}
+  {\setsansfont{Fira Sans}[BoldFont={Fira Sans SemiBold}, ItalicFont={Fira Sans Italic}, BoldItalicFont={Fira Sans SemiBold Italic}]}
+\IfFontExistsTF{Fira Code}{\setmonofont{Fira Code}[Scale=MatchLowercase, RawFeature={-calt;-liga}]}{}   % code, ligatures off so :--- stays literal
+% no hyphenation on slides
+\AtBeginDocument{\hyphenpenalty=10000 \exhyphenpenalty=10000}
+
+% ---- palette: everything derived from one base colour --------------
+% Change the HTML value below and the whole palette follows.
+\definecolor{cesNavy}{HTML}{0F4277}       % base: R15 G66 B119 (CES logo)
+\colorlet{cesInk}{cesNavy!35!black}       % body text        #05172A
+\colorlet{cesSlate}{cesNavy!75!gray}      % secondary text   #2B5179
+\colorlet{cesSky}{cesNavy!75!white}       % lighter blue     #4B7199
+\colorlet{cesLine}{cesNavy!25!white}      % rules, inactive  #C3D0DD
+\colorlet{cesPaper}{cesNavy!6!white}      % box backgrounds  #F1F4F7
+\colorlet{cesGrey}{cesNavy!20!gray}       % muted grey-blue  #69737E (title-slide accents)
+\definecolor{cesAmber}{HTML}{D9842B}      % accent: complementary hue of the base (HSB 210.6-180=30.6, S .80, B .85)
+\colorlet{cesAmberText}{cesAmber!75!black} % amber for text (4.8:1 on white) #A3631F
+\colorlet{cesAccent}{cesSky}              % rule of key-idea boxes, activity headers
+
+% ---- moloch colours ---------------------------------------------
+\setbeamercolor{normal text}{fg=cesInk, bg=white}
+\setbeamercolor{frametitle}{fg=cesNavy, bg=white}   % light title bar; the progress line sits under it
+\setbeamercolor{alerted text}{fg=cesAmberText}
+\setbeamercolor{example text}{fg=cesSky}
+\setbeamercolor{block title}{fg=cesNavy}
+\setbeamercolor{block title alerted}{fg=cesAmberText}
+\setbeamercolor{block title example}{fg=cesSky}
+\setbeamercolor{standout}{fg=white, bg=cesNavy}
+\setbeamercolor{subtitle}{fg=cesSlate}
+\setbeamercolor{institute}{fg=cesSlate}
+\setbeamercolor{progress bar}{fg=cesSky, bg=cesLine}
+\setbeamercolor{title separator}{fg=cesNavy}
+% ---- size: everything 10% larger, wider side margins ------------
+% Shrinking the page (keeps the aspect ratio) is the Beamer manual's way to enlarge all text.
+\newlength{\cespw}\setlength{\cespw}{0.90909\paperwidth}
+\newlength{\cesph}\setlength{\cesph}{0.90909\paperheight}
+\geometry{paperwidth=\cespw, paperheight=\cesph}
+\setbeamersize{text margin left=1.15cm, text margin right=1.15cm}   % Beamer default 1cm, +15%
+
+% frame numbers as n/N, none on the title slide
+\setbeamertemplate{page number in head/foot}{\ifnum\insertframenumber=1 \else\insertframenumber/\inserttotalframenumber\fi}
+\setbeamertemplate{itemize items}{\color{cesSky}\raisebox{1pt}{\scriptsize$\blacktriangleright$}}
+
+% ---- environments used by ces.lua --------------------------------
+% ::: {.key}
+\newenvironment{ceskey}
+  {\begin{tcolorbox}[enhanced, colback=cesPaper, colframe=cesAccent, boxrule=0pt, leftrule=3pt, arc=0pt, left=10pt]\raggedright\large\bfseries\color{cesNavy}}
+  {\end{tcolorbox}}
+
+% ::: {.activity minutes="20" title="..."}
+\newcommand{\cesactivityhead}[2]{%
+  {\color{cesAccent}\large\faUsers\ \ \bfseries YOUR TURN\ifx\relax#1\relax\else\ \textbullet\ #1 min\fi}\par\vspace{2pt}
+  \ifx\relax#2\relax\else{\color{cesNavy}\Large\bfseries #2}\par\fi\vspace{6pt}}
+
+% ::: {.big}
+\newenvironment{cesbig}{\raggedright\Large\bfseries\color{cesNavy}}{\par}
+
+% image whose file does not exist yet
+\newcommand{\cesplaceholder}[2]{%
+  \tikz\node[draw=cesLine, fill=cesPaper, minimum width=#1, minimum height=0.62*#1, align=center, text=cesSlate]
+    {{\Large\faImage}\\[3pt]{\tiny\texttt{\detokenize{#2}}}};}
+
+% captions: small, slate, no "Figure n:" prefix
+\AtBeginDocument{\captionsetup{labelformat=empty, labelsep=none, font={footnotesize,color=cesSlate}, justification=raggedright, singlelinecheck=false}}
+
+% ---- academic title page and closing slide ------------------------
+% Filled from YAML by ces.lua: author/affiliations, logo, event, funding, closing: {...}
+\makeatletter
+\newcommand*{\ceslogo}{}
+\newcommand*{\cesevent}{}
+\newcommand*{\cesemail}{}          % first author's email
+\newcommand*{\cesauthors}{}        % stacked author lines with affiliation numbers
+\newcommand*{\cesaffiliations}{}   % numbered affiliation lines
+\newcommand*{\cesfunding}{}
+\newcommand*{\ceswebsite}{}
+\newcommand*{\cesorcid}{}
+\newcommand*{\cespaper}{}
+\newcommand*{\cesslides}{}
+\newcommand*{\cestakeaway}{}
+\newcommand*{\cesthanks}{Thank you!}
+
+\def\beamer@andtitle{\unskip,\ }   % "A, B" when authors come from plain \author
+
+\setbeamertemplate{title page}{%
+  % placed absolutely: navy band left, logo bottom right, funding bottom left
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[cesNavy] (current page.north west) rectangle ([xshift=0.3cm]current page.south west);
+    \ifx\ceslogo\@empty\else
+      \node[anchor=south east, inner sep=0] at ([xshift=-0.6cm, yshift=0.4cm]current page.south east)
+        {\includegraphics[height=2.05cm]{\ceslogo}};
+    \fi
+    \ifx\cesfunding\@empty\else
+      \node[anchor=south west, inner sep=0, text width=6.2cm, align=left, font=\scriptsize, text=cesSlate]
+        at ([xshift=1.0cm, yshift=0.55cm]current page.south west) {\cesfunding};
+    \fi
+    % event and date pinned to the top edge
+    \node[anchor=north west, inner sep=0, text width=\paperwidth-2cm, align=left, font=\scriptsize\bfseries, text=cesGrey]
+      at ([xshift=1.0cm, yshift=-0.55cm]current page.north west)
+      {\cesevent\ifx\cesevent\@empty\else\ifx\insertdate\@empty\else\ \textbullet\ \fi\fi\insertdate};
+    \node[anchor=west, inner sep=0, text width=\paperwidth-2cm, align=left]
+      at ([xshift=1.0cm, yshift=0.5\paperheight+0.6cm]current page.south west) {%
+      {\fontsize{26}{31}\selectfont\bfseries\color{cesNavy}\inserttitle\par}%
+      \ifx\insertsubtitle\@empty\else\vspace{6pt}{\large\color{cesSlate}\insertsubtitle\par}\fi
+      \vspace{12pt}%
+      \ifx\cesauthors\@empty
+        {\small\bfseries\color{cesInk}\insertauthor\par}%
+        \ifx\insertinstitute\@empty\else\vspace{2pt}{\scriptsize\color{cesSlate}\insertinstitute\par}\fi
+      \else
+        {\small\color{cesInk}\cesauthors\par}%
+        \ifx\cesaffiliations\@empty\else\vspace{4pt}{\scriptsize\color{cesSlate}\cesaffiliations\par}\fi
+      \fi};
+  \end{tikzpicture}}
+
+% email shown after the first author's name
+\newcommand{\cesauthoremail}[1]{\quad{\scriptsize\mdseries\color{cesSlate}\faEnvelope[regular]~#1}}
+
+% closing slide: main takeaway on top, contact and links at the bottom
+% (placed by ces.lua at the end, or under a `## {.closing}` heading)
+\newcommand{\cesclosingitem}[3]{% icon, label, value
+  \ifx#3\@empty\else{\color{cesNavy}#1}~#2#3\par\vspace{3pt}\fi}
+\newcommand{\cesclosing}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=north west, inner sep=0, text width=\paperwidth-2cm, align=left]
+      at ([xshift=1.0cm, yshift=-1.2cm]current page.north west) {\hyphenpenalty=10000%
+      \ifx\cestakeaway\@empty
+        {\fontsize{26}{31}\selectfont\bfseries\color{cesNavy}\cesthanks\par}%
+      \else
+        {\scriptsize\bfseries\color{cesGrey}MAIN TAKEAWAY\par}\vspace{8pt}%
+        {\fontsize{17}{21}\selectfont\bfseries\color{cesNavy}\cestakeaway\par}%
+      \fi};
+    \node[anchor=south west, inner sep=0, text width=\paperwidth-2cm, align=left]
+      at ([xshift=1.0cm, yshift=0.8cm]current page.south west) {%
+      {\color{cesLine}\rule{\linewidth}{0.4pt}}\par\vspace{8pt}%
+      \ifx\cestakeaway\@empty\else{\large\bfseries\color{cesNavy}\cesthanks\par}\vspace{8pt}\fi
+      \footnotesize
+      \begin{minipage}[t]{0.47\linewidth}\raggedright
+        \cesclosingitem{\faEnvelope[regular]}{}{\cesemail}%
+        \cesclosingitem{\faGlobe}{}{\ceswebsite}%
+        \cesclosingitem{\faOrcid}{}{\cesorcid}%
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.51\linewidth}\raggedright
+        \cesclosingitem{\faFile*[regular]}{Paper: }{\cespaper}%
+        \cesclosingitem{\faDesktop}{Slides: }{\cesslides}%
+      \end{minipage}\par};
+  \end{tikzpicture}}
+\makeatother

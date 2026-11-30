@@ -1,0 +1,30 @@
+title: CES Beamer
+author: "[Lecturer name]"
+version: 1.0.0
+quarto-required: ">=1.4.0"
+contributes:
+  formats:
+    beamer:
+      theme: moloch
+      themeoptions:
+        - progressbar=frametitle
+        - sectionpage=progressbar
+      aspectratio: 43
+      fontsize: 12pt
+      pdf-engine: xelatex
+      slide-level: 2
+      section-titles: true
+      fig-align: center
+      fig-width: 4.2        # inches = page width minus 0.5cm per side (charts use narrower margins than text)
+      fig-height: 2.6       # fills a slide below the frame title
+      fig-dpi: 300
+      # R chunks: show the output only (charts), not code, warnings or messages
+      echo: false
+      warning: false
+      message: false
+      knitr:
+        opts_chunk:
+          dev: ragg_png      # needed for the Inter font in charts
+      include-in-header: ces-header.tex
+      filters:
+        - ces.lua
